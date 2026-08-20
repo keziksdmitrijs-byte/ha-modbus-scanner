@@ -1,0 +1,7 @@
+{
+  "name": "Modbus TCP Address Scanner",
+  "render_readme": true,
+  "homeassistant": "2024.6.0",
+  "iot_class": "local_polling",
+  "domains": ["sensor", "button"]
+}

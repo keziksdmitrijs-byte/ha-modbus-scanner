@@ -1,0 +1,70 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Добавление Modbus TCP Address Scanner",
+        "description": "Настройте параметры сканируемого устройства. Пояснение режима адресации: {addressing_help}",
+        "data": {
+          "name": "Название",
+          "host": "IP-адрес",
+          "port": "TCP порт",
+          "unit_id": "Unit ID (Slave ID)",
+          "function": "Код функции",
+          "addressing_mode": "Режим адресации",
+          "start_address": "Начальный адрес",
+          "end_address": "Конечный адрес",
+          "request_size": "Размер запроса (регистров/битов за запрос)",
+          "timeout": "Таймаут (секунды)",
+          "delay_ms": "Задержка между запросами (мс)"
+        }
+      }
+    },
+    "error": {
+      "end_before_start": "Конечный адрес должен быть больше или равен начальному",
+      "request_size_too_large": "Размер запроса превышает максимально допустимый для этого кода функции"
+    },
+    "abort": {
+      "already_configured": "Эта комбинация устройства и функции уже настроена"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Параметры Modbus Scanner",
+        "data": {
+          "unit_id": "Unit ID (Slave ID)",
+          "function": "Код функции",
+          "addressing_mode": "Режим адресации",
+          "start_address": "Начальный адрес",
+          "end_address": "Конечный адрес",
+          "request_size": "Размер запроса (регистров/битов за запрос)",
+          "timeout": "Таймаут (секунды)",
+          "delay_ms": "Задержка между запросами (мс)"
+        }
+      }
+    },
+    "error": {
+      "end_before_start": "Конечный адрес должен быть больше или равен начальному",
+      "request_size_too_large": "Размер запроса превышает максимально допустимый для этого кода функции"
+    }
+  },
+  "selector": {
+    "function": {
+      "options": {
+        "holding_registers": "Holding Registers (FC03)",
+        "input_registers": "Input Registers (FC04)",
+        "coils": "Coils (FC01)",
+        "discrete_inputs": "Discrete Inputs (FC02)"
+      }
+    },
+    "addressing_mode": {
+      "options": {
+        "zero_based": "С нуля (адрес отправляется как есть)",
+        "one_based": "С единицы (адрес - 1)",
+        "raw": "Необработанный Modbus-адрес",
+        "notation_4xxxx": "Нотация 4xxxx (40001 = адрес 0 на шине)",
+        "notation_3xxxx": "Нотация 3xxxx (30001 = адрес 0 на шине)"
+      }
+    }
+  }
+}

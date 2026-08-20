@@ -1,0 +1,70 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add Modbus TCP Address Scanner",
+        "description": "Configure the device to scan. Addressing mode explanation: {addressing_help}",
+        "data": {
+          "name": "Name",
+          "host": "IP address",
+          "port": "TCP port",
+          "unit_id": "Unit ID (Slave ID)",
+          "function": "Function code",
+          "addressing_mode": "Addressing mode",
+          "start_address": "Start address",
+          "end_address": "End address",
+          "request_size": "Request size (registers/bits per request)",
+          "timeout": "Timeout (seconds)",
+          "delay_ms": "Delay between requests (ms)"
+        }
+      }
+    },
+    "error": {
+      "end_before_start": "End address must be greater than or equal to start address",
+      "request_size_too_large": "Request size exceeds the maximum allowed for this function code"
+    },
+    "abort": {
+      "already_configured": "This device/function combination is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Modbus Scanner options",
+        "data": {
+          "unit_id": "Unit ID (Slave ID)",
+          "function": "Function code",
+          "addressing_mode": "Addressing mode",
+          "start_address": "Start address",
+          "end_address": "End address",
+          "request_size": "Request size (registers/bits per request)",
+          "timeout": "Timeout (seconds)",
+          "delay_ms": "Delay between requests (ms)"
+        }
+      }
+    },
+    "error": {
+      "end_before_start": "End address must be greater than or equal to start address",
+      "request_size_too_large": "Request size exceeds the maximum allowed for this function code"
+    }
+  },
+  "selector": {
+    "function": {
+      "options": {
+        "holding_registers": "Holding Registers (FC03)",
+        "input_registers": "Input Registers (FC04)",
+        "coils": "Coils (FC01)",
+        "discrete_inputs": "Discrete Inputs (FC02)"
+      }
+    },
+    "addressing_mode": {
+      "options": {
+        "zero_based": "Zero-based (address sent as-is)",
+        "one_based": "One-based (address - 1)",
+        "raw": "Raw Modbus address",
+        "notation_4xxxx": "4xxxx notation (40001 = wire address 0)",
+        "notation_3xxxx": "3xxxx notation (30001 = wire address 0)"
+      }
+    }
+  }
+}
