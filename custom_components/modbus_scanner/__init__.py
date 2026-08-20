@@ -116,11 +116,27 @@ def _async_register_services(hass: HomeAssistant) -> None:
 
     async def handle_export_results(call: ServiceCall) -> None:
         coordinator = _get_coordinator(hass, call.data[ATTR_ENTRY_ID])
-        path = await coordinator.async_export_results(call.data[ATTR_FORMAT])
+        export = await coordinator.async_export_results(call.data[ATTR_FORMAT])
         hass.bus.async_fire(
-            f"{DOMAIN}_export_complete", {"entry_id": coordinator.entry_id, "path": path}
+            f"{DOMAIN}_export_complete",
+            {"entry_id": coordinator.entry_id, "path": export["path"], "url": export["url"]},
         )
-        _LOGGER.info("Modbus scan results exported to %s", path)
+        _LOGGER.info("Modbus scan results exported to %s", export["path"])
+
+        await hass.services.async_call(
+            "persistent_notification",
+            "create",
+            {
+                "title": "Modbus scan export ready",
+                "message": (
+                    f"Scan results for **{coordinator.scanner.host}:{coordinator.scanner.port}** "
+                    f"are ready to download:\n\n"
+                    f"[Download {export['url'].rsplit('/', 1)[-1]}]({export['url']})"
+                ),
+                "notification_id": f"{DOMAIN}_export_{coordinator.entry_id}",
+            },
+            blocking=False,
+        )
 
     async def handle_create_sensor(call: ServiceCall) -> None:
         coordinator = _get_coordinator(hass, call.data[ATTR_ENTRY_ID])

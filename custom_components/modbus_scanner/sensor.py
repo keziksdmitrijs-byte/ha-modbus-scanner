@@ -96,6 +96,7 @@ class ScanProgressSensor(SensorEntity):
             "port": scanner.port,
             "unit_id": scanner.unit_id,
             "function": scanner.function,
+            "last_export_url": self._coordinator.last_export_url,
         }
 
 

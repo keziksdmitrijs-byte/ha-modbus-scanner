@@ -16,6 +16,7 @@ from .const import (
     AUTO_DETECT_PROBE_COUNT,
     AUTO_DETECT_UNIT_IDS,
     EXPORT_DIR,
+    EXPORT_URL_PREFIX,
     SIGNAL_SCAN_UPDATE,
     STATUS_IDLE,
 )
@@ -41,6 +42,8 @@ class ModbusScannerCoordinator:
         self.entry_id = entry_id
         self.scanner = scanner
         self._task = None
+        self.last_export_path: Optional[str] = None
+        self.last_export_url: Optional[str] = None
         self.scanner.set_update_callback(self._handle_update)
 
     @property
@@ -72,12 +75,18 @@ class ModbusScannerCoordinator:
         return None
 
     # -- export ---------------------------------------------------------
-    async def async_export_results(self, export_format: str) -> str:
-        """Write results to /config/modbus_scanner_exports/<file> and
-        return the absolute path of the created file."""
+    async def async_export_results(self, export_format: str) -> dict[str, str]:
+        """Write results to config/www/modbus_scanner_exports/<file> so the
+        file is reachable through Home Assistant's built-in static file
+        server at /local/modbus_scanner_exports/<file> (downloadable from
+        the browser/app, no server file-system access required).
+
+        Returns a dict with the local filesystem ``path`` and the
+        browser-reachable ``url``.
+        """
         export_dir = Path(self.hass.config.path(EXPORT_DIR))
 
-        def _write() -> str:
+        def _write() -> dict[str, str]:
             export_dir.mkdir(parents=True, exist_ok=True)
             timestamp = self.scanner.stats.end_time or self.scanner.stats.start_time or 0
             filename = f"modbus_scan_{self.entry_id}_{int(timestamp)}.{export_format}"
@@ -88,9 +97,14 @@ class ModbusScannerCoordinator:
                 path.write_text(self._to_csv(), encoding="utf-8")
             else:
                 raise ValueError(f"Unsupported export format: {export_format}")
-            return str(path)
+            url = f"{EXPORT_URL_PREFIX}/{filename}"
+            return {"path": str(path), "url": url}
 
-        return await self.hass.async_add_executor_job(_write)
+        result = await self.hass.async_add_executor_job(_write)
+        self.last_export_path = result["path"]
+        self.last_export_url = result["url"]
+        self._handle_update()
+        return result
 
     def _to_json(self) -> str:
         payload = {

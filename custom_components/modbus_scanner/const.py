@@ -97,7 +97,9 @@ ATTR_ADDRESS = "address"
 ATTR_FORMAT = "format"
 ATTR_ENTRY_ID = "entry_id"
 
-EXPORT_DIR = "modbus_scanner_exports"
+EXPORT_SUBDIR = "modbus_scanner_exports"
+EXPORT_DIR = f"www/{EXPORT_SUBDIR}"
+EXPORT_URL_PREFIX = f"/local/{EXPORT_SUBDIR}"
 
 # Auto detect limits, kept intentionally small to avoid flooding the device.
 AUTO_DETECT_UNIT_IDS = [1, 2, 10, 247]
