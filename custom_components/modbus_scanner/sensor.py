@@ -10,8 +10,9 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, STATUS_IDLE
+from .const import DOMAIN, STATUS_COMPLETE, STATUS_IDLE
 from .coordinator import ModbusScannerCoordinator
+from .unit_scanner import format_unit_ids
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -21,7 +22,10 @@ async def async_setup_entry(
 ) -> None:
     coordinator: ModbusScannerCoordinator = hass.data[DOMAIN][entry.entry_id]
 
-    entities: list[SensorEntity] = [ScanProgressSensor(coordinator, entry)]
+    entities: list[SensorEntity] = [
+        ScanProgressSensor(coordinator, entry),
+        FoundUnitIdsSensor(coordinator, entry),
+    ]
     async_add_entities(entities)
 
     created_addresses: set[int] = set()
@@ -97,6 +101,58 @@ class ScanProgressSensor(SensorEntity):
             "unit_id": scanner.unit_id,
             "function": scanner.function,
             "last_export_url": self._coordinator.last_export_url,
+        }
+
+
+class FoundUnitIdsSensor(SensorEntity):
+    """Shows which Unit IDs answered, updated live during a Unit ID scan."""
+
+    _attr_has_entity_name = True
+    _attr_name = "Found Unit IDs"
+    _attr_icon = "mdi:card-search-outline"
+    _attr_should_poll = False
+
+    def __init__(self, coordinator: ModbusScannerCoordinator, entry: ConfigEntry) -> None:
+        self._coordinator = coordinator
+        self._attr_unique_id = f"{entry.entry_id}_found_unit_ids"
+        self._attr_device_info = _device_info(entry, coordinator)
+
+    async def async_added_to_hass(self) -> None:
+        self.async_on_remove(
+            async_dispatcher_connect(
+                self.hass, self._coordinator.signal, self._handle_update
+            )
+        )
+
+    @callback
+    def _handle_update(self) -> None:
+        self.async_write_ha_state()
+
+    @property
+    def native_value(self) -> str | None:
+        scanner = self._coordinator.unit_scanner
+        if scanner.found:
+            text = format_unit_ids([r.unit_id for r in scanner.found])
+            # Home Assistant rejects states longer than 255 characters; the
+            # full list is always in the attributes.
+            return text if len(text) <= 255 else f"{text[:252]}..."
+        return "none" if scanner.status == STATUS_COMPLETE else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        scanner = self._coordinator.unit_scanner
+        return {
+            "status": scanner.status,
+            "progress_percent": scanner.progress_percent,
+            "current_unit_id": scanner.current_unit_id,
+            "scanned": scanner.scanned,
+            "total": scanner.total,
+            "unit_ids": [r.unit_id for r in scanner.found],
+            "unit_ids_with_data": [
+                r.unit_id for r in scanner.found if r.exception_code is None
+            ],
+            "unit_id_ignored": scanner.unit_id_ignored,
+            "error": scanner.error,
         }
 
 

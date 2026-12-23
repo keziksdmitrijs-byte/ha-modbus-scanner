@@ -91,3 +91,37 @@ auto_detect:
       selector:
         config_entry:
           integration: modbus_scanner
+
+scan_unit_ids:
+  name: Scan Unit IDs
+  description: >-
+    Find the Unit ID (Slave ID) of a device whose IP address is known. Sends one
+    read request to every ID in the range and lists the ones that answer.
+  fields:
+    entry_id:
+      name: Entry ID
+      description: The config entry ID of the scanner device.
+      required: true
+      selector:
+        config_entry:
+          integration: modbus_scanner
+    start_unit_id:
+      name: Start Unit ID
+      description: First Unit ID to probe.
+      required: false
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    end_unit_id:
+      name: End Unit ID
+      description: Last Unit ID to probe.
+      required: false
+      default: 247
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box

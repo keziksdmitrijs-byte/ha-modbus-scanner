@@ -19,6 +19,7 @@ async def async_setup_entry(
         [
             StartScanButton(coordinator, entry),
             StopScanButton(coordinator, entry),
+            ScanUnitIdsButton(coordinator, entry),
             ClearResultsButton(coordinator, entry),
         ]
     )
@@ -55,6 +56,18 @@ class StopScanButton(_BaseScannerButton):
 
     async def async_press(self) -> None:
         await self._coordinator.async_stop_scan()
+
+
+class ScanUnitIdsButton(_BaseScannerButton):
+    _attr_name = "Scan Unit IDs"
+    _attr_icon = "mdi:card-search-outline"
+
+    def __init__(self, coordinator: ModbusScannerCoordinator, entry: ConfigEntry) -> None:
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = f"{entry.entry_id}_scan_unit_ids"
+
+    async def async_press(self) -> None:
+        await self._coordinator.async_start_unit_scan()
 
 
 class ClearResultsButton(_BaseScannerButton):

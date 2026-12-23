@@ -74,6 +74,7 @@ STATUS_IDLE = "idle"
 STATUS_SCANNING = "scanning"
 STATUS_STOPPED = "stopped"
 STATUS_COMPLETE = "complete"
+STATUS_ERROR = "error"
 
 # --- Result status per address -----------------------------------------
 RESULT_OK = "ok"
@@ -92,10 +93,17 @@ SERVICE_CLEAR_RESULTS = "clear_results"
 SERVICE_EXPORT_RESULTS = "export_results"
 SERVICE_CREATE_SENSOR = "create_sensor"
 SERVICE_AUTO_DETECT = "auto_detect"
+SERVICE_SCAN_UNIT_IDS = "scan_unit_ids"
 
 ATTR_ADDRESS = "address"
 ATTR_FORMAT = "format"
 ATTR_ENTRY_ID = "entry_id"
+ATTR_START_UNIT_ID = "start_unit_id"
+ATTR_END_UNIT_ID = "end_unit_id"
+
+# Valid individual device addresses per the Modbus serial line specification.
+DEFAULT_START_UNIT_ID = 1
+DEFAULT_END_UNIT_ID = 247
 
 EXPORT_SUBDIR = "modbus_scanner_exports"
 EXPORT_DIR = f"www/{EXPORT_SUBDIR}"

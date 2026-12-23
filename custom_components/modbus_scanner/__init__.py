@@ -16,8 +16,10 @@ from homeassistant.helpers import config_validation as cv
 
 from .const import (
     ATTR_ADDRESS,
+    ATTR_END_UNIT_ID,
     ATTR_ENTRY_ID,
     ATTR_FORMAT,
+    ATTR_START_UNIT_ID,
     CONF_ADDRESSING_MODE,
     CONF_DELAY_MS,
     CONF_END_ADDRESS,
@@ -26,12 +28,15 @@ from .const import (
     CONF_START_ADDRESS,
     CONF_TIMEOUT,
     CONF_UNIT_ID,
+    DEFAULT_END_UNIT_ID,
+    DEFAULT_START_UNIT_ID,
     DOMAIN,
     PLATFORMS,
     SERVICE_AUTO_DETECT,
     SERVICE_CLEAR_RESULTS,
     SERVICE_CREATE_SENSOR,
     SERVICE_EXPORT_RESULTS,
+    SERVICE_SCAN_UNIT_IDS,
     SERVICE_START_SCAN,
     SERVICE_STOP_SCAN,
 )
@@ -46,6 +51,14 @@ EXPORT_SCHEMA = SERVICE_TARGET_SCHEMA.extend(
 )
 CREATE_SENSOR_SCHEMA = SERVICE_TARGET_SCHEMA.extend(
     {vol.Required(ATTR_ADDRESS): vol.Coerce(int)}
+)
+
+_UNIT_ID = vol.All(vol.Coerce(int), vol.Range(min=0, max=255))
+SCAN_UNIT_IDS_SCHEMA = SERVICE_TARGET_SCHEMA.extend(
+    {
+        vol.Optional(ATTR_START_UNIT_ID, default=DEFAULT_START_UNIT_ID): _UNIT_ID,
+        vol.Optional(ATTR_END_UNIT_ID, default=DEFAULT_END_UNIT_ID): _UNIT_ID,
+    }
 )
 
 
@@ -80,6 +93,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator: ModbusScannerCoordinator = hass.data[DOMAIN][entry.entry_id]
     await coordinator.async_stop_scan()
+    await coordinator.async_cancel_unit_scan()
 
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
@@ -162,6 +176,17 @@ def _async_register_services(hass: HomeAssistant) -> None:
             {"entry_id": coordinator.entry_id, "found": found},
         )
 
+    async def handle_scan_unit_ids(call: ServiceCall) -> None:
+        coordinator = _get_coordinator(hass, call.data[ATTR_ENTRY_ID])
+        start = call.data[ATTR_START_UNIT_ID]
+        end = call.data[ATTR_END_UNIT_ID]
+        if end < start:
+            raise HomeAssistantError("end_unit_id must be >= start_unit_id")
+        await coordinator.async_start_unit_scan(start, end)
+
+    hass.services.async_register(
+        DOMAIN, SERVICE_SCAN_UNIT_IDS, handle_scan_unit_ids, schema=SCAN_UNIT_IDS_SCHEMA
+    )
     hass.services.async_register(
         DOMAIN, SERVICE_START_SCAN, handle_start_scan, schema=SERVICE_TARGET_SCHEMA
     )

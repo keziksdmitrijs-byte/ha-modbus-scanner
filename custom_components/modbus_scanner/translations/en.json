@@ -16,6 +16,9 @@
           "request_size": "Request size (registers/bits per request)",
           "timeout": "Timeout (seconds)",
           "delay_ms": "Delay between requests (ms)"
+        },
+        "data_description": {
+          "unit_id": "Unknown? Leave 1 here and press \"Scan Unit IDs\" on the device page after setup."
         }
       }
     },
