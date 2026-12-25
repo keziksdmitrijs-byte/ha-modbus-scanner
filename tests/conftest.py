@@ -9,7 +9,6 @@ sys.path.insert(
 import asyncio  # noqa: E402
 
 from pymodbus.exceptions import ConnectionException  # noqa: E402
-from pymodbus.pdu import ExceptionResponse  # noqa: E402
 
 
 class FakeRegisterResponse:
@@ -20,6 +19,16 @@ class FakeRegisterResponse:
 
     def isError(self):
         return False
+
+
+class FakeExceptionResponse:
+    """Mimics a pymodbus exception reply."""
+
+    def __init__(self, exception_code):
+        self.exception_code = exception_code
+
+    def isError(self):
+        return True
 
 
 class FakeBitResponse:
@@ -98,7 +107,7 @@ async def raise_connection_error(address, count):
 
 async def modbus_exception(exception_code):
     async def _inner(address, count):
-        resp = ExceptionResponse(3, exception_code)
+        resp = FakeExceptionResponse(exception_code)
         return resp
 
     return _inner

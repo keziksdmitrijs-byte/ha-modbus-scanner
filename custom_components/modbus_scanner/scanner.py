@@ -307,20 +307,21 @@ class ModbusScanner:
                 read_fn(wire_address, count=count, **kwargs), timeout=self.timeout
             )
         except TypeError:
-            # Older pymodbus releases use the positional/`slave` signature.
+            # pymodbus before 3.10 calls this argument `slave`.
             kwargs = {"slave": self.unit_id}
             return await asyncio.wait_for(
-                read_fn(wire_address, count, **kwargs), timeout=self.timeout
+                read_fn(wire_address, count=count, **kwargs), timeout=self.timeout
             )
 
     def _handle_response(
         self, wire_address: int, count: int, response: Any, elapsed_ms: float
     ) -> None:
-        from pymodbus.exceptions import ModbusException
-        from pymodbus.pdu import ExceptionResponse
+        is_error = hasattr(response, "isError") and response.isError()
 
-        if isinstance(response, ExceptionResponse):
-            code = getattr(response, "exception_code", None)
+        # Recognise a Modbus exception by its content, not its class: pymodbus
+        # 3.17 replaced ExceptionResponse with PDUexception.
+        code = getattr(response, "exception_code", None)
+        if is_error and code:
             self._record_range_error(
                 wire_address,
                 count,
@@ -334,14 +335,17 @@ class ModbusScanner:
             )
             return
 
-        if hasattr(response, "isError") and response.isError():
+        if is_error:
             self._record_range_error(
                 wire_address, count, RESULT_INVALID_RESPONSE, elapsed_ms, str(response)
             )
             _LOGGER.debug("Address %s: error response: %s", wire_address, response)
             return
 
-        if hasattr(response, "registers"):
+        # Every pymodbus reply before 3.17 has both `registers` and `bits`, so the
+        # requested function decides which one holds the data.
+        is_bits = self.function in (FUNC_COILS, FUNC_DISCRETE_INPUTS)
+        if not is_bits and hasattr(response, "registers"):
             registers = response.registers
             if len(registers) != count:
                 self._record_range_error(
@@ -373,7 +377,7 @@ class ModbusScanner:
                     reg,
                 )
             self.stats.successful += count
-        elif hasattr(response, "bits"):
+        elif is_bits and hasattr(response, "bits"):
             bits = response.bits[:count]
             if len(bits) != count:
                 self._record_range_error(
